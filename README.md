@@ -26,6 +26,7 @@ Rotate tiles to route light from the glowing **core** to every **node** on the b
   Every knob rises forever but approaches a ceiling, so level 100,000 is still playable on a phone. Each 10-level *world* has a saw-tooth: it opens with an easier level and ends with a boss. Worlds cycle through 8 colour themes (Aurora, Nebula, Ember, Lagoon, …, then Aurora II).
 - **Look and feel:** glass tiles, pre-rendered glow sprites (60fps on 88-tile boards), a ripple win wave from the core, particles, an animated colour-shifting backdrop per world, procedural WebAudio sound effects (no audio files), and haptics.
 - **Retention:** star ratings, coins, a 7-day daily-gift streak, and mechanic intro tips.
+- **Level select:** browse every unlocked level one world at a time (arrows or swipe) and see your best stars on each. Replay any level to beat your rating. Replays pay coins only for stars you add, so they can't be farmed. An "Improve level N" shortcut jumps to the next level that isn't 3★ yet.
 
 ## Monetisation
 

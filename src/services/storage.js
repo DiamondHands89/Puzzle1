@@ -6,6 +6,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { ECONOMY } from '../config.js';
+import { getStars, setStars, totalStars, fromMap } from '../core/progress.js';
 
 const KEY = 'lumina.save.v1';
 
@@ -13,7 +14,7 @@ const defaults = () => ({
   level: 1,
   coins: ECONOMY.startingCoins,
   totalStars: 0,
-  bestStars: {},          // level → stars, trimmed to recent levels
+  stars: '',              // best stars per level, one char per level (see core/progress.js)
   sound: true,
   haptics: true,
   adsRemoved: false,
@@ -49,6 +50,12 @@ export const Save = {
     // Prefer whichever copy has progressed further.
     const pick = [local, native].filter(Boolean).sort((a, b) => (b.level || 0) - (a.level || 0))[0];
     this.data = merge(defaults(), pick);
+    // Migrate the v1.0 { level: stars } map.
+    if (this.data.bestStars) {
+      if (!this.data.stars) this.data.stars = fromMap(this.data.bestStars);
+      delete this.data.bestStars;
+    }
+    this.data.totalStars = totalStars(this.data.stars);
     return this.data;
   },
 
@@ -63,15 +70,16 @@ export const Save = {
     this.save();
   },
 
+  starsFor(level) {
+    return getStars(this.data.stars, level);
+  },
+
+  /** Records a result; returns the previous best. */
   recordStars(level, stars) {
-    const prev = this.data.bestStars[level] || 0;
-    if (stars > prev) {
-      this.data.totalStars += stars - prev;
-      this.data.bestStars[level] = stars;
-    }
-    // Keep the map bounded — the level sequence is infinite.
-    const keys = Object.keys(this.data.bestStars).map(Number).sort((a, b) => a - b);
-    while (keys.length > 300) delete this.data.bestStars[keys.shift()];
+    const prev = getStars(this.data.stars, level);
+    this.data.stars = setStars(this.data.stars, level, stars);
+    this.data.totalStars = totalStars(this.data.stars);
+    return prev;
   },
 
   reset() {

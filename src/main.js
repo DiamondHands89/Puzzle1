@@ -7,6 +7,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 
 import { Puzzle } from './core/puzzle.js';
 import { worldFor, coinsFor, MECHANICS, LEVELS_PER_WORLD } from './core/difficulty.js';
+import { worldSummary, worldLevels, nextToPerfect } from './core/progress.js';
 import { BoardRenderer } from './render/board.js';
 import { Ambient } from './render/ambient.js';
 import { Save } from './services/storage.js';
@@ -28,6 +29,8 @@ const board = new BoardRenderer($('#board'), { onTap: handleTap });
 let puzzle = null;
 let screen = 'home';
 let busy = false; // an ad or transition is in progress
+let returnTo = 'home'; // screen the in-game back button returns to
+let lsWorld = 0; // world index shown in level select
 const ROT_SETTLE = 180; // let the last tile finish turning before the win wave
 
 const ads = new AdManager({
@@ -111,7 +114,7 @@ function applyWorld(world) {
 function showScreen(name) {
   screen = name;
   $$('.screen').forEach((el) => el.classList.toggle('active', el.id === name));
-  if (name === 'home') refreshHome();
+  if (name === 'home') { refreshHome(); applyWorld(worldFor(Save.data.level)); }
   maybeShowBanner();
 }
 
@@ -184,10 +187,88 @@ function openModalId() {
   return $$('.modal').find((m) => !m.hidden)?.id;
 }
 
+// ── Level select ────────────────────────────────────────────────────────────
+
+const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const frontierWorld = () => worldFor(Save.data.level).index;
+
+function openLevels(worldIndex = frontierWorld()) {
+  lsWorld = Math.max(0, Math.min(worldIndex, frontierWorld()));
+  renderLevels();
+  showScreen('levels');
+}
+
+function renderLevels(dir = 0) {
+  const frontier = Save.data.level;
+  const world = worldFor(lsWorld * LEVELS_PER_WORLD + 1);
+  applyWorld(world);
+  const sum = worldSummary(Save.data.stars, lsWorld, frontier);
+  $('#ls-world-name').textContent = world.name;
+  $('#ls-world-num').textContent = world.number;
+  $('#ls-world-stars').textContent = `${sum.earned}/${LEVELS_PER_WORLD * 3}`;
+  $('#ls-total').textContent = Save.data.totalStars.toLocaleString();
+  $('#ls-prev').disabled = lsWorld === 0;
+  $('#ls-next').disabled = lsWorld >= frontierWorld();
+
+  const grid = $('#ls-grid');
+  grid.innerHTML = worldLevels(lsWorld).map((L) => {
+    const boss = L % LEVELS_PER_WORLD === 0 ? '<span class="boss">BOSS</span>' : '';
+    if (L > frontier) return `<div class="ls-cell locked" role="listitem" aria-label="Level ${L}, locked">${LOCK_SVG}${boss}</div>`;
+    if (L === frontier) return `<button class="ls-cell current" data-level="${L}" role="listitem" aria-label="Level ${L}, play">${L}<span class="play">PLAY</span>${boss}</button>`;
+    const st = Save.starsFor(L);
+    const stars = [0, 1, 2].map((k) => `<i class="${k < st ? 'on' : ''}"></i>`).join('');
+    return `<button class="ls-cell ${st === 3 ? 'perfect' : ''}" data-level="${L}" role="listitem" aria-label="Level ${L}, ${st} stars">${L}<span class="s">${stars}</span>${boss}</button>`;
+  }).join('');
+  grid.classList.remove('from-left');
+  if (dir) {
+    grid.style.animation = 'none';
+    void grid.offsetWidth;
+    grid.style.animation = '';
+    if (dir < 0) grid.classList.add('from-left');
+  }
+
+  // Footer: point at the next level that can still earn more stars.
+  const todo = nextToPerfect(Save.data.stars, frontier);
+  const btn = $('#ls-perfect');
+  if (todo) {
+    btn.textContent = `Improve level ${todo} · ${Save.starsFor(todo)}★ → 3★`;
+    btn.dataset.level = todo;
+    $('#ls-hint').textContent = 'Replay any level to beat your best rating.';
+  } else {
+    btn.textContent = `Continue · Level ${frontier}`;
+    btn.dataset.level = frontier;
+    $('#ls-hint').textContent = frontier > 1 ? 'Every level perfect so far — brilliant! ✨' : 'Your first level awaits.';
+  }
+}
+
+function pageLevels(delta) {
+  const next = lsWorld + delta;
+  if (next < 0 || next > frontierWorld()) return;
+  lsWorld = next;
+  sfx.click();
+  Haptic.light();
+  renderLevels(delta);
+}
+
+function bindLevelSwipe() {
+  const wrap = $('.ls-grid-wrap');
+  let x0 = null, y0 = 0;
+  wrap.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  wrap.addEventListener('pointerup', (e) => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) pageLevels(dx < 0 ? 1 : -1);
+  });
+}
+
 // ── Level flow ──────────────────────────────────────────────────────────────
 
-function startLevel(level) {
+function startLevel(level, from = screen === 'game' ? returnTo : screen) {
+  returnTo = from === 'levels' ? 'levels' : 'home';
   puzzle = new Puzzle(level);
+  // Skipping only makes sense at the frontier; replays have nothing to skip to.
+  $('#btn-skip').hidden = level < Save.data.level;
   const world = worldFor(level);
   applyWorld(world);
   $('#g-level').textContent = level;
@@ -274,7 +355,11 @@ async function onSolved() {
   board.inputEnabled = false;
   $('#intro-toast').hidden = true;
   const stars = p.stars;
-  const coins = coinsFor(level, stars);
+  const replay = level < Save.data.level;
+  const prev = Save.starsFor(level);
+  // First clears pay in full; replays pay only for the stars they add, so
+  // replaying for a better rating is rewarded but can't be farmed.
+  const coins = replay ? Math.max(0, coinsFor(level, stars) - coinsFor(level, prev)) : coinsFor(level, stars);
 
   // Persist progress immediately so quitting mid-celebration loses nothing.
   Save.update((d) => {
@@ -282,7 +367,7 @@ async function onSolved() {
     d.coins += coins;
     Save.recordStars(level, stars);
   });
-  Analytics.track('level_complete', { level, stars, moves: p.moves, par: p.par, hints: p.hintsUsed });
+  Analytics.track(replay ? 'level_replay_complete' : 'level_complete', { level, stars, prev, moves: p.moves, par: p.par, hints: p.hintsUsed });
 
   await sleep(ROT_SETTLE);
   const dur = board.celebrate();
@@ -293,7 +378,14 @@ async function onSolved() {
   $('#win-title').textContent = ['Nice!', 'Great!', 'Brilliant!'][stars - 1];
   $('#win-sub').textContent = p.config.boss ? `Boss level ${level} cleared!` : `Level ${level} complete`;
   $('#win-coins').textContent = coins;
+  $('#win-reward').hidden = coins === 0;
+  const best = $('#win-best');
+  best.hidden = !replay;
+  best.classList.toggle('muted', stars <= prev);
+  best.textContent = stars > prev ? `New best! ${prev}★ → ${stars}★` : `Your best: ${prev}★${prev < 3 ? ' — fewer moves earn more stars' : ''}`;
+  $('#win-retry').hidden = stars === 3;
   const dbl = $('#win-double');
+  dbl.hidden = coins === 0;
   dbl.disabled = !ads.canShowRewarded;
   dbl.innerHTML = '<span class="ad-badge">AD</span> Double coins';
   dbl.dataset.coins = coins;
@@ -328,7 +420,7 @@ async function nextLevel() {
   closeModal('m-win');
   const done = puzzle.level;
   await ads.onLevelComplete(done);
-  startLevel(Save.data.level);
+  startLevel(done + 1);
 }
 
 function applyHint() {
@@ -393,7 +485,8 @@ function claimDaily(multiplier) {
 function onBackButton() {
   const open = openModalId();
   if (open && open !== 'm-win' && open !== 'm-fail') return closeModal(open);
-  if (screen === 'game' && !open) return showScreen('home');
+  if (screen === 'game' && !open) return returnTo === 'levels' ? openLevels(worldFor(puzzle.level).index) : showScreen('home');
+  if (screen === 'levels' && !open) return showScreen('home');
   if (screen === 'home' && !open) App.minimizeApp();
 }
 
@@ -412,8 +505,27 @@ function bindUi() {
   $$('.btn, .icon-btn, .tool').forEach((b) => b.addEventListener('click', () => sfx.click()));
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.closest('.modal').id)));
 
-  on('#btn-play', () => startLevel(Save.data.level));
-  on('#btn-back', () => showScreen('home'));
+  on('#btn-play', () => startLevel(Save.data.level, 'home'));
+  on('#btn-back', () => {
+    if (returnTo === 'levels') openLevels(worldFor(puzzle.level).index);
+    else showScreen('home');
+  });
+  on('#btn-levels', () => openLevels());
+  on('#btn-levels-back', () => showScreen('home'));
+  on('#g-title', () => { if (!busy) openLevels(worldFor(puzzle.level).index); });
+  on('#ls-prev', () => pageLevels(-1));
+  on('#ls-next', () => pageLevels(1));
+  on('#ls-perfect', (e) => startLevel(Number(e.currentTarget.dataset.level), 'levels'));
+  $('#ls-grid').addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-level]');
+    if (!cell) return;
+    sfx.unlock();
+    sfx.click();
+    startLevel(Number(cell.dataset.level), 'levels');
+  });
+  bindLevelSwipe();
+  on('#win-retry', () => { closeModal('m-win'); startLevel(puzzle.level); });
+  on('#win-levels', () => { closeModal('m-win'); openLevels(worldFor(puzzle.level).index); });
   on('#btn-settings', () => {
     $('#set-sound').checked = Save.data.sound;
     $('#set-haptics').checked = Save.data.haptics;

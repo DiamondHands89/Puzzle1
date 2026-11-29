@@ -44,10 +44,50 @@
         </button>
 
         <div class="home-row">
-          <button class="btn btn-glass" id="btn-daily">
-            <span class="emoji">🎁</span> Daily Gift <i class="dot" id="daily-dot"></i>
+          <button class="tool" id="btn-levels">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+            <span>Levels</span>
           </button>
-          <button class="btn btn-glass" id="btn-noads"><span class="emoji">✨</span> Remove Ads</button>
+          <button class="tool" id="btn-daily">
+            <span class="emoji">🎁</span><span>Daily Gift</span><i class="dot" id="daily-dot"></i>
+          </button>
+          <button class="tool" id="btn-noads"><span class="emoji">✨</span><span>Remove Ads</span></button>
+        </div>
+      </section>
+
+      <!-- ───────────── Level select ───────────── -->
+      <section id="levels" class="screen" aria-label="Level select">
+        <header class="topbar">
+          <button class="icon-btn" id="btn-levels-back" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="level-title">
+            <div class="lt-level">Levels</div>
+            <div class="lt-world"><span id="ls-total">0</span> ★ collected</div>
+          </div>
+          <div class="pill coins" data-coin-pill><span class="coin-ico"></span><span class="coin-val">0</span></div>
+        </header>
+
+        <div class="ls-world">
+          <button class="icon-btn" id="ls-prev" aria-label="Previous world">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="ls-world-name">
+            <div id="ls-world-name">Aurora</div>
+            <div class="ls-world-sub">World <span id="ls-world-num">1</span> · <span id="ls-world-stars">0/0</span> ★</div>
+          </div>
+          <button class="icon-btn" id="ls-next" aria-label="Next world">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="ls-grid-wrap">
+          <div class="ls-grid" id="ls-grid" role="list"></div>
+        </div>
+
+        <div class="ls-footer glass">
+          <p id="ls-hint">Replay any level to earn a better rating.</p>
+          <button class="btn btn-primary" id="ls-perfect">Improve level 1</button>
         </div>
       </section>
 
@@ -57,7 +97,7 @@
           <button class="icon-btn" id="btn-back" aria-label="Back to menu">
             <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>
           </button>
-          <div class="level-title">
+          <div class="level-title" id="g-title" role="button" tabindex="0" aria-label="Open level select">
             <div class="lt-level">Level <b id="g-level">1</b></div>
             <div class="lt-world" id="g-world">Aurora</div>
           </div>
@@ -99,9 +139,14 @@
         <h2 id="win-title">Brilliant!</h2>
         <div class="big-stars" id="win-stars"><i></i><i></i><i></i></div>
         <p class="sub" id="win-sub">Level 1 complete</p>
-        <div class="reward-row"><span class="coin-ico"></span> +<b id="win-coins">0</b></div>
+        <p class="best-line" id="win-best" hidden></p>
+        <div class="reward-row" id="win-reward"><span class="coin-ico"></span> +<b id="win-coins">0</b></div>
         <button class="btn btn-reward" id="win-double"><span class="ad-badge">AD</span> Double coins</button>
         <button class="btn btn-primary" id="win-next">Next level</button>
+        <div class="win-row">
+          <button class="btn btn-ghost" id="win-retry">↻ Replay</button>
+          <button class="btn btn-ghost" id="win-levels">▦ Levels</button>
+        </div>
       </div>
     </div>
 
