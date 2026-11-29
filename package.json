@@ -1,0 +1,35 @@
+{
+  "name": "lumina-puzzle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lumina — an infinite light-connecting puzzle game for iOS and Android (Capacitor).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "assets": "node scripts/render-assets.mjs && capacitor-assets generate --iconBackgroundColor \"#071526\" --splashBackgroundColor \"#071526\"",
+    "screenshots": "node scripts/store-screenshots.mjs",
+    "cap:add": "npm run build && cap add android && cap add ios",
+    "sync": "npm run build && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "vite": "^8.4.0"
+  }
+}

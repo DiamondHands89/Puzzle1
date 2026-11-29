@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# Native projects are generated with `npx cap add ios|android`.
+# Commit them once you start customising native code (AdMob IDs, signing).
+/ios/App/Pods/
+/android/.gradle/
+/android/app/build/
+/android/build/
+/android/local.properties
+*.keystore
+*.jks

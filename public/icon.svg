@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2a45"/>
+      <stop offset="0.6" stop-color="#071526"/>
+      <stop offset="1" stop-color="#06343d"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0.4" cy="0.36" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#5ef2d6"/>
+      <stop offset="1" stop-color="#7aa8ff"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5ef2d6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5ef2d6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="420" fill="url(#halo)"/>
+  <g filter="url(#glow)" stroke-linecap="round" fill="none">
+    <path d="M512 512 V170 M512 512 H854 M512 512 V854 M512 512 H170" stroke="#5ef2d6" stroke-width="64"/>
+    <path d="M512 512 V170 M512 512 H854 M512 512 V854 M512 512 H170" stroke="#ffffff" stroke-opacity="0.85" stroke-width="22"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="512" cy="170" r="62" fill="url(#orb)"/>
+    <circle cx="854" cy="512" r="62" fill="url(#orb)"/>
+    <circle cx="512" cy="854" r="62" fill="url(#orb)"/>
+    <circle cx="170" cy="512" r="62" fill="url(#orb)"/>
+  </g>
+  <circle cx="512" cy="512" r="150" fill="url(#orb)" filter="url(#glow)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="14" stroke-linecap="round">
+    <path d="M512 314 A198 198 0 0 1 683 413"/>
+    <path d="M683 611 A198 198 0 0 1 512 710" stroke="#7aa8ff"/>
+    <path d="M341 611 A198 198 0 0 1 341 413"/>
+  </g>
+</svg>

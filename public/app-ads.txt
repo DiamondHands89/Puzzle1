@@ -1,0 +1,2 @@
+# Replace with your AdMob publisher id and host at https://<your-developer-site>/app-ads.txt
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
