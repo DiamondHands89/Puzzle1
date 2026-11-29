@@ -241,6 +241,52 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .tool-hint { color: #2a1600; background: linear-gradient(135deg, #fff3c4, var(--gold) 55%, #ff9f43); border-color: transparent; box-shadow: 0 8px 24px rgba(255, 170, 60, 0.35); }
 .tool-hint svg { color: #2a1600; }
 
+/* ── Shop, hints, par ─────────────────────────────────────────────────────── */
+
+button.pill { cursor: pointer; transition: transform 0.12s ease; }
+button.pill:active { transform: scale(0.94); }
+.pill-plus {
+  display: grid; place-items: center; width: 18px; height: 18px; margin-right: -6px;
+  border-radius: 50%; background: var(--accent); color: #061321; font-size: 14px; font-weight: 900; line-height: 1;
+}
+.par-pill { gap: 8px; padding: 0 12px; }
+.par-pill #par-target { font-size: 13px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.par-pill.nudge { animation: bump 0.5s ease 2; border-color: var(--gold); }
+
+.tool { position: relative; }
+.badge {
+  position: absolute; top: -6px; right: 8px; min-width: 22px; height: 22px; padding: 0 6px;
+  display: grid; place-items: center; border-radius: 11px;
+  background: #ff5e7e; color: #fff; font-size: 12px; font-weight: 900;
+  box-shadow: 0 0 10px rgba(255, 94, 126, 0.6), 0 0 0 2px rgba(8, 12, 28, 0.9);
+}
+.badge.empty { background: var(--accent); color: #061321; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 2px rgba(8, 12, 28, 0.9); }
+
+.shop-have { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 17px; color: var(--muted); margin-bottom: 4px; }
+.shop-have b { color: var(--text); font-weight: 900; }
+.pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pack {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 4px 10px; border-radius: 16px;
+  background: var(--glass); border: 1px solid var(--stroke);
+  font-weight: 800; transition: transform 0.12s ease;
+}
+.pack:active { transform: scale(0.95); }
+.pack:disabled { opacity: 0.4; }
+.pack .n { font-size: 20px; font-weight: 900; }
+.pack .c { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--gold); }
+.pack .tag {
+  position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; font-weight: 900; letter-spacing: 0.08em; white-space: nowrap;
+  padding: 2px 6px; border-radius: 6px; background: var(--accent); color: #061321;
+}
+
+.par-table { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 6px; }
+.par-table div { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); font-weight: 700; color: var(--muted); }
+.par-table b { color: var(--text); font-variant-numeric: tabular-nums; }
+.par-table b.up { color: var(--accent); }
+.par-star { color: var(--gold); letter-spacing: 2px; text-shadow: 0 0 8px rgba(255, 209, 102, 0.6); }
+
 /* ── Level select ────────────────────────────────────────────────────────── */
 
 .level-title[role="button"] { cursor: pointer; }
@@ -426,4 +472,21 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   .ls-grid { gap: 8px; }
   .ls-footer { padding: 10px; gap: 8px; }
   .ls-footer p { display: none; }
+}
+.par-pill .live-stars i { width: 16px; height: 16px; }
+
+/* Narrow phones: tighten the in-game status row. */
+@media (max-width: 360px) {
+  .wide-only { display: none; }
+  .status-row { gap: 6px; }
+  .status-row .pill { padding: 0 10px; font-size: 14px; }
+  .par-pill { gap: 5px; }
+  .par-pill .live-stars { gap: 2px; }
+  .par-pill .live-stars i { width: 14px; height: 14px; }
+}
+.lt-level { white-space: nowrap; }
+@media (max-width: 360px) {
+  /* A wide coin balance would squeeze a strictly centred title; let it flex. */
+  #game .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+  .lt-level { font-size: 17px; }
 }

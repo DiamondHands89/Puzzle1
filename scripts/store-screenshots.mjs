@@ -23,10 +23,10 @@ const DEVICES = {
 // [file, level, fraction of the board pre-solved]
 const SHOTS = [
   ['1-home', null, 0],
-  ['2-early', 4, 0.35],
-  ['3-fog', 18, 0.55],
-  ['4-boss', 50, 0.7],
-  ['5-late', 140, 0.45],
+  ['2-early', 230, 0.35],
+  ['3-fog', 900, 0.55],
+  ['4-boss', 1300, 0.7],
+  ['5-late', 2500, 0.45],
 ];
 
 const browser = await chromium.launch();
@@ -40,10 +40,11 @@ for (const [name, opts] of Object.entries(DEVICES)) {
   // Store screenshots must not show ads: pretend "Remove Ads" was bought.
   await page.evaluate(async () => {
     const L = window.__lumina;
-    Object.assign(L.Save.data, { level: 37, totalStars: 104, coins: 1250, adsRemoved: true, seenIntros: { 1: 1, 6: 1, 12: 1, 22: 1 } });
+    Object.assign(L.Save.data, { level: 2600, totalStars: 7412, coins: 1250, hints: 12, adsRemoved: true, seenIntros: { 1: 1, 620: 1, 860: 1, 1260: 1, parTip: 1 } });
     await L.ads.hideBanner();
     L.refreshHome();
     L.refreshCoins(false);
+    L.refreshHintCount();
   });
   for (const [file, level, frac] of SHOTS) {
     if (level == null) {

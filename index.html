@@ -20,7 +20,7 @@
           <button class="icon-btn" id="btn-settings" aria-label="Settings">
             <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
           </button>
-          <div class="pill coins" data-coin-pill><span class="coin-ico"></span><span class="coin-val">0</span></div>
+          <button class="pill coins" data-coin-pill aria-label="Coins — open shop"><span class="coin-ico"></span><span class="coin-val">0</span><span class="pill-plus">+</span></button>
         </header>
 
         <div class="hero">
@@ -65,7 +65,7 @@
             <div class="lt-level">Levels</div>
             <div class="lt-world"><span id="ls-total">0</span> ★ collected</div>
           </div>
-          <div class="pill coins" data-coin-pill><span class="coin-ico"></span><span class="coin-val">0</span></div>
+          <button class="pill coins" data-coin-pill aria-label="Coins — open shop"><span class="coin-ico"></span><span class="coin-val">0</span><span class="pill-plus">+</span></button>
         </header>
 
         <div class="ls-world">
@@ -101,13 +101,13 @@
             <div class="lt-level">Level <b id="g-level">1</b></div>
             <div class="lt-world" id="g-world">Aurora</div>
           </div>
-          <div class="pill coins" data-coin-pill><span class="coin-ico"></span><span class="coin-val">0</span></div>
+          <button class="pill coins" data-coin-pill aria-label="Coins — open shop"><span class="coin-ico"></span><span class="coin-val">0</span><span class="pill-plus">+</span></button>
         </header>
 
         <div class="status-row">
           <div class="pill moves" id="moves-pill"><span id="moves-label">Moves</span> <b id="moves-val">0</b></div>
-          <div class="live-stars" id="live-stars" aria-label="Star rating"><i></i><i></i><i></i></div>
-          <div class="pill progress-pill"><b id="lit-val">0%</b> lit</div>
+          <button class="pill par-pill" id="par-btn" aria-label="Star targets — raise par"><span class="live-stars" id="live-stars"><i></i><i></i><i></i></span><span id="par-target">≤ 0</span></button>
+          <div class="pill progress-pill"><b id="lit-val">0%</b><span class="wide-only"> lit</span></div>
         </div>
 
         <div class="board-wrap">
@@ -123,6 +123,7 @@
           <button class="tool tool-hint" id="btn-hint" aria-label="Hint">
             <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>
             <span>Hint</span>
+            <b class="badge" id="hint-count">3</b>
           </button>
           <button class="tool" id="btn-skip" aria-label="Skip level">
             <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7M13 5l7 7-7 7"/></svg>
@@ -160,12 +161,27 @@
       </div>
     </div>
 
-    <div class="modal" id="m-hint" role="dialog" aria-modal="true" hidden>
+    <div class="modal" id="m-shop" role="dialog" aria-modal="true" hidden>
       <div class="sheet glass">
-        <h2>Need a hand?</h2>
-        <p class="sub">A hint snaps one tile into place and locks it.</p>
-        <button class="btn btn-reward" id="hint-ad"><span class="ad-badge">AD</span> Free hint</button>
-        <button class="btn btn-glass" id="hint-coins">Use hint · <span class="coin-ico"></span><span id="hint-cost">40</span></button>
+        <h2 id="shop-title">Shop</h2>
+        <p class="sub" id="shop-sub">A hint snaps one tile into place and locks it.</p>
+        <div class="shop-have"><span class="bulb">💡</span> <b id="shop-hints">0</b> hints · <span class="coin-ico"></span> <b id="shop-coins">0</b></div>
+        <div class="pack-grid" id="shop-packs"></div>
+        <button class="btn btn-reward" id="shop-ad"><span class="ad-badge">AD</span> +1 hint free</button>
+        <button class="btn btn-ghost" data-close>Done</button>
+      </div>
+    </div>
+
+    <div class="modal" id="m-par" role="dialog" aria-modal="true" hidden>
+      <div class="sheet glass">
+        <h2>Raise par</h2>
+        <p class="sub">Spend coins to make the star targets on this level easier.</p>
+        <div class="par-table">
+          <div><span class="par-star">★★★</span><span>within <b id="par-three-from">0</b> → <b class="up" id="par-three-to">0</b> moves</span></div>
+          <div><span class="par-star">★★</span><span>within <b id="par-two-from">0</b> → <b class="up" id="par-two-to">0</b> moves</span></div>
+        </div>
+        <p class="fine" id="par-note" hidden></p>
+        <button class="btn btn-primary" id="par-buy">Raise par · <span class="coin-ico"></span> <span id="par-cost">30</span></button>
         <button class="btn btn-ghost" data-close>Not now</button>
       </div>
     </div>

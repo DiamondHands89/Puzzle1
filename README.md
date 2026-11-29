@@ -13,18 +13,20 @@ An endless, glowing, tile-rotation puzzle game for **iOS and Android**, built wi
 Rotate tiles to route light from the glowing **core** to every **node** on the board. A level is solved when every conduit connects and nothing is left dangling.
 
 - **Infinite levels.** Each level is generated procedurally from its number as a random spanning tree, then scrambled. Every level is guaranteed solvable, and level *N* is the same board for every player.
-- **Difficulty creep** (`src/core/difficulty.js`):
+- **Difficulty creep** (`src/core/difficulty.js`), deliberately slow:
 
-  | Level | What ramps up |
+  | Levels | What ramps up |
   |---|---|
-  | 1+ | Board grows from 3×4 to 8×11; the network gets more branchy |
-  | 6+ | **Move limit** starts generous and tightens toward 1.1× par |
-  | 12+ | **Fog tiles** hide their shape until light points at them (up to about 58% of the board) |
-  | 22+ | **Linked tiles** rotate together (up to 8 pairs) |
-  | every 10th | **Boss level**: harder and bigger, with bonus coins |
+  | 1–500 | **Gentle phase.** Small boards (3×3 → 3×4 at 11 → 4×4 at 61 → 4×5 at 201) with long, winding paths. No move limit, fog or linked tiles |
+  | 501+ | Boards grow toward 8×11 (reached around level 2,300) and networks get branchier |
+  | 620+ | **Move limit** starts generous and tightens toward 1.1× par |
+  | 860+ | **Fog tiles** hide their shape until light points at them |
+  | 1260+ | **Linked tiles** rotate together |
+  | every 10th | **Boss level**: one step harder, with bonus coins |
 
-  Every knob rises forever but approaches a ceiling, so level 100,000 is still playable on a phone. Each 10-level *world* has a saw-tooth: it opens with an easier level and ends with a boss. Worlds cycle through 8 colour themes (Aurora, Nebula, Ember, Lagoon, …, then Aurora II).
+  Every knob keeps rising but approaches a ceiling, so level 100,000 is still playable on a phone. Worlds of 10 levels cycle through 8 colour themes (Aurora, Nebula, Ember, Lagoon, …, then Aurora II).
 - **Look and feel:** glass tiles, pre-rendered glow sprites (60fps on 88-tile boards), a ripple win wave from the core, particles, an animated colour-shifting backdrop per world, procedural WebAudio sound effects (no audio files), and haptics.
+- **Hints and par:** players carry a hint inventory (3 to start). Packs of 1, 3 or 10 can be bought with coins, and watching an ad gives one free. Tapping the stars in-game lets players spend coins to **raise par** for that level, which makes 3★ easier; the raise lasts through restarts. Tapping the coin counter opens the shop.
 - **Retention:** star ratings, coins, a 7-day daily-gift streak, and mechanic intro tips.
 - **Level select:** browse every unlocked level one world at a time (arrows or swipe) and see your best stars on each. Replay any level to beat your rating. Replays pay coins only for stars you add, so they can't be farmed. An "Improve level N" shortcut jumps to the next level that isn't 3★ yet.
 
@@ -34,8 +36,9 @@ Rotate tiles to route light from the glowing **core** to every **node** on the b
 |---|---|---|
 | Home and game screens | Adaptive **banner** | From level 3 |
 | Between levels | **Interstitial** | Level 6+, at most every 3 levels and every 75s, with a 45s grace period after a rewarded ad |
-| Hint (snap a tile into place) | **Rewarded**, or 40 coins | Any time |
-| Out of moves (extra moves) | **Rewarded**, or 60 coins | On fail |
+| Hint (snap a tile into place) | **Rewarded** +1 hint, or coin packs (1/40, 3/100, 10/280) | When out of hints, or from the shop |
+| Raise par (easier 3★) | 30 coins | Tap the stars in-game |
+| Out of moves (extra moves) | **Rewarded**, or 60 coins | On fail (move limits start at level 620) |
 | Level complete | **Rewarded** ×2 coins | Every win |
 | Skip level | **Rewarded** | Any time |
 | Daily gift | **Rewarded** ×2 | Daily |
@@ -75,7 +78,7 @@ docs/             monetisation, store listing, privacy policy template
 ```bash
 npm install
 npm run dev        # http://localhost:5173 (simulated, clearly labelled ads)
-npm test           # generator/solver tests over 300+ levels
+npm test           # generator/solver/progress tests over 300+ levels
 npm run build      # production web bundle → dist/
 ```
 

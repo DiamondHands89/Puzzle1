@@ -6,7 +6,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 
 import { Puzzle } from './core/puzzle.js';
-import { worldFor, coinsFor, MECHANICS, LEVELS_PER_WORLD } from './core/difficulty.js';
+import { worldFor, coinsFor, MECHANICS, LEVELS_PER_WORLD, starThresholds } from './core/difficulty.js';
 import { worldSummary, worldLevels, nextToPerfect } from './core/progress.js';
 import { BoardRenderer } from './render/board.js';
 import { Ambient } from './render/ambient.js';
@@ -65,7 +65,8 @@ async function boot() {
   refreshCoins(false);
   refreshNoAdsButtons();
   $('#set-version').textContent = `${APP.name} v${APP.version}`;
-  $('#hint-cost').textContent = ECONOMY.hintCost;
+  $('#par-cost').textContent = ECONOMY.parBoostCost;
+  refreshHintCount();
   $('#fail-cost').textContent = ECONOMY.extraMovesCost;
 
   bindUi();
@@ -295,13 +296,22 @@ function restartLevel() {
 function refreshHud() {
   const p = puzzle;
   const limited = p.moveLimit != null;
-  $('#moves-label').textContent = limited ? 'Moves left' : 'Moves';
+  $('#moves-label').innerHTML = limited ? 'Moves<span class="wide-only"> left</span>' : 'Moves';
   $('#moves-val').textContent = limited ? p.movesLeft : p.moves;
   $('#moves-pill').classList.toggle('low', limited && p.movesLeft <= Math.max(3, Math.ceil(p.moveLimit * 0.15)));
   const lit = Math.round((p.poweredCount / p.size) * 100);
   $('#lit-val').textContent = `${lit}%`;
   const stars = p.stars;
   $$('#live-stars i').forEach((el, k) => el.classList.toggle('off', k >= stars));
+  const t = p.thresholds;
+  $('#par-target').textContent = stars === 3 ? `≤ ${t.three}` : stars === 2 ? `≤ ${t.two}` : '';
+  // First time a 3★ slips away, point at the raise-par option once.
+  if (stars < 3 && p.moves > 0 && !p.solved && !Save.data.seenIntros.parTip) {
+    Save.update((d) => { d.seenIntros.parTip = true; });
+    const pill = $('#par-btn');
+    pill.classList.remove('nudge'); void pill.offsetWidth; pill.classList.add('nudge');
+    toast('Tip: tap the stars to raise par with coins');
+  }
 }
 
 let introTimer = 0;
@@ -425,7 +435,7 @@ async function nextLevel() {
 
 function applyHint() {
   const h = puzzle.hint();
-  if (!h) return;
+  if (!h) return false;
   for (const { index, taps } of h.tiles) {
     board.rotate([index], taps);
     board.sparkAt(index, '#ffd166', 14);
@@ -435,6 +445,101 @@ function applyHint() {
   Analytics.track('hint_used', { level: puzzle.level });
   refreshHud();
   if (puzzle.solved) onSolved();
+  return true;
+}
+
+// ── Hints & shop ────────────────────────────────────────────────────────────
+
+function refreshHintCount() {
+  const n = Save.data.hints;
+  const badge = $('#hint-count');
+  badge.textContent = n > 0 ? n : '+';
+  badge.classList.toggle('empty', n <= 0);
+}
+
+function addHints(n) {
+  Save.update((d) => { d.hints += n; });
+  refreshHintCount();
+  refreshShop();
+}
+
+/** Spend one hint from the inventory on the current puzzle. */
+function useHint() {
+  if (!puzzle || puzzle.solved || screen !== 'game' || Save.data.hints <= 0) return false;
+  if (!applyHint()) return false;
+  Save.update((d) => { d.hints -= 1; });
+  refreshHintCount();
+  return true;
+}
+
+let shopContext = 'coins';
+function openShop(context) {
+  shopContext = context;
+  const outOfHints = context === 'hint';
+  $('#shop-title').textContent = outOfHints ? 'Out of hints' : 'Shop';
+  $('#shop-sub').textContent = outOfHints
+    ? 'Grab more hints — one snaps a tile into place and locks it.'
+    : 'Stock up on hints. Each one snaps a tile into place and locks it.';
+  refreshShop();
+  openModal('m-shop');
+}
+
+function refreshShop() {
+  $('#shop-hints').textContent = Save.data.hints;
+  $('#shop-coins').textContent = Save.data.coins.toLocaleString();
+  const base = ECONOMY.hintPacks[0].cost / ECONOMY.hintPacks[0].hints;
+  $('#shop-packs').innerHTML = ECONOMY.hintPacks
+    .map((p, k) => {
+      const save = Math.round((1 - p.cost / (p.hints * base)) * 100);
+      const tag = save > 0 ? `<span class="tag">SAVE ${save}%</span>` : '';
+      return `<button class="pack" data-pack="${k}" ${Save.data.coins < p.cost ? 'disabled' : ''}>${tag}<span class="n">💡×${p.hints}</span><span class="c"><span class="coin-ico"></span>${p.cost}</span></button>`;
+    })
+    .join('');
+  $('#shop-ad').disabled = !ads.canShowRewarded;
+}
+
+/** After getting hints from the "out of hints" prompt, use one straight away. */
+function afterShopGain() {
+  if (shopContext === 'hint' && screen === 'game' && puzzle && !puzzle.solved) {
+    closeModal('m-shop');
+    useHint();
+  }
+}
+
+// ── Raise par ───────────────────────────────────────────────────────────────
+
+function openPar() {
+  if (!puzzle || puzzle.solved) return;
+  const now = puzzle.thresholds;
+  const next = starThresholds(puzzle.targetPar + puzzle.parStep);
+  $('#par-three-from').textContent = now.three;
+  $('#par-three-to').textContent = next.three;
+  $('#par-two-from').textContent = now.two;
+  $('#par-two-to').textContent = next.two;
+  $('#par-buy').disabled = Save.data.coins < ECONOMY.parBoostCost;
+  const note = $('#par-note');
+  if (puzzle.moves > next.three) {
+    note.hidden = false;
+    note.textContent = `You've used ${puzzle.moves} moves. Restart after raising to go for 3★. The raise stays for this level.`;
+  } else if (Save.data.coins < ECONOMY.parBoostCost) {
+    note.hidden = false;
+    note.textContent = 'Not enough coins yet. Clear levels or open the daily gift to earn more.';
+  } else {
+    note.hidden = true;
+  }
+  openModal('m-par');
+}
+
+function buyPar() {
+  if (!puzzle || puzzle.solved) return;
+  if (!spendCoins(ECONOMY.parBoostCost)) return toast('Not enough coins');
+  const step = puzzle.raisePar();
+  Analytics.track('par_raised', { level: puzzle.level, step, bonus: puzzle.parBonus });
+  closeModal('m-par');
+  refreshHud();
+  sfx.hint();
+  Haptic.medium();
+  toast(`Par raised: 3★ within ${puzzle.thresholds.three} moves`);
 }
 
 // ── Daily gift ──────────────────────────────────────────────────────────────
@@ -538,21 +643,32 @@ function bindUi() {
 
   on('#btn-restart', () => { if (!puzzle.solved) restartLevel(); });
   on('#btn-hint', () => {
-    if (puzzle.solved) return;
-    $('#hint-coins').disabled = Save.data.coins < ECONOMY.hintCost;
-    $('#hint-ad').disabled = !ads.canShowRewarded;
-    openModal('m-hint');
+    if (puzzle.solved || busy) return;
+    if (Save.data.hints > 0) useHint();
+    else openShop('hint');
   });
+  $$('[data-coin-pill]').forEach((el) => el.addEventListener('click', () => { sfx.unlock(); sfx.click(); openShop('coins'); }));
+  $('#shop-packs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pack]');
+    if (!btn) return;
+    const pack = ECONOMY.hintPacks[Number(btn.dataset.pack)];
+    if (!spendCoins(pack.cost)) return toast('Not enough coins');
+    addHints(pack.hints);
+    sfx.coin();
+    Analytics.track('hints_bought', { hints: pack.hints, cost: pack.cost });
+    toast(`+${pack.hints} hint${pack.hints > 1 ? 's' : ''}`);
+    afterShopGain();
+  });
+  on('#shop-ad', async () => {
+    if (!(await rewarded('hint'))) return;
+    addHints(1);
+    toast('+1 hint');
+    afterShopGain();
+  });
+  on('#par-btn', openPar);
+  on('#par-buy', buyPar);
   on('#btn-skip', () => { if (!puzzle.solved) { $('#skip-ad').disabled = !ads.canShowRewarded; openModal('m-skip'); } });
 
-  on('#hint-coins', () => {
-    if (!spendCoins(ECONOMY.hintCost)) return toast('Not enough coins');
-    closeModal('m-hint');
-    applyHint();
-  });
-  on('#hint-ad', async () => {
-    if (await rewarded('hint')) { closeModal('m-hint'); applyHint(); }
-  });
   on('#skip-ad', async () => {
     if (!(await rewarded('skip'))) return;
     closeModal('m-skip');
@@ -611,6 +727,7 @@ function bindUi() {
     Save.reset();
     refreshHome();
     refreshCoins();
+    refreshHintCount();
     applyWorld(worldFor(1));
     closeModal('m-settings');
     toast('Progress reset');
@@ -631,5 +748,5 @@ boot();
 
 // Dev-only hook for automated play-testing (stripped from production builds).
 if (import.meta.env.DEV) {
-  window.__lumina = { get puzzle() { return puzzle; }, board, Save, startLevel, handleTap, refreshHud, refreshHome, refreshCoins, ads };
+  window.__lumina = { get puzzle() { return puzzle; }, board, Save, startLevel, handleTap, refreshHud, refreshHome, refreshCoins, refreshHintCount, ads };
 }

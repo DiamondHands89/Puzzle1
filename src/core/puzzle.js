@@ -7,6 +7,7 @@ import { starsFor, starThresholds } from './difficulty.js';
 export class Puzzle {
   constructor(level) {
     this.level = level;
+    this.parBonus = 0; // bought with coins; survives restarts of this level
     this.reset();
   }
 
@@ -18,7 +19,7 @@ export class Puzzle {
     this.config = g.config;
     this.par = g.par;
     this.baseMoveLimit = g.moveLimit;
-    this.moveLimit = g.moveLimit;
+    this.moveLimit = g.moveLimit == null ? null : g.moveLimit + this.parBonus;
     this.pairs = g.pairs;
     this.tiles = g.tiles.map((t) => ({ ...t, locked: false, revealed: !t.fog }));
     this.moves = 0;
@@ -77,6 +78,26 @@ export class Puzzle {
 
   addMoves(n) {
     if (this.moveLimit != null) this.moveLimit += n;
+  }
+
+  /** Size of one par boost: a quarter of par, at least 3 moves. */
+  get parStep() {
+    return Math.max(3, Math.ceil(this.par * 0.25));
+  }
+
+  /** The par that star ratings are measured against. */
+  get targetPar() {
+    return this.par + this.parBonus;
+  }
+
+  /**
+   * Raise the target par (easier stars). The move limit, if any, grows by the
+   * same amount so the new 3★ target is always reachable.
+   */
+  raisePar(n = this.parStep) {
+    this.parBonus += n;
+    if (this.moveLimit != null) this.moveLimit += n;
+    return n;
   }
 
   /** Recompute which tiles are lit, BFS depth of the light, and fog reveal. */
@@ -185,6 +206,6 @@ export class Puzzle {
     return { tiles: out };
   }
 
-  get stars() { return starsFor(this.moves, this.par); }
-  get thresholds() { return starThresholds(this.par); }
+  get stars() { return starsFor(this.moves, this.targetPar); }
+  get thresholds() { return starThresholds(this.targetPar); }
 }

@@ -8,13 +8,23 @@ Every point where a player is **stuck** or **pleased** offers a rewarded video:
 
 | Moment | Offer | Why it converts |
 |---|---|---|
-| Stuck mid-level | Free hint | Frustration is the strongest motivator |
-| Out of moves | +N moves (N = max(5, 25% of par)) | Loss aversion: "so close, 87% lit" |
+| Out of hints | +1 hint | Frustration is the strongest motivator |
+| Out of moves (level 620+) | +N moves (N = max(5, 25% of par)) | Loss aversion: "so close, 87% lit" |
 | Level won | ×2 coins | A happy moment with a small ask |
 | Daily gift | ×2 claim | Builds the habit and starts the session with an ad |
 | Hopelessly stuck | Skip level | Keeps players who would otherwise quit |
 
 Each rewarded offer has a coin alternative. Coins are earned by playing, so non-watchers still progress, but the coin cost (40–60) is high enough that watching is the attractive option.
+
+## Coin sinks
+
+Coins need somewhere to go, or rewards stop meaning anything. There are three sinks:
+
+- **Hint packs:** 1 for 40, 3 for 100, 10 for 280. Bigger packs are discounted, which encourages saving up.
+- **Raise par:** 30 coins makes the star targets on the current level easier, for players chasing 3★. This pairs with level-select replays.
+- **Extra moves:** 60 coins, from level 620 on.
+
+The gentle first 500 levels mean most early sessions are about collecting stars rather than getting stuck. Hints and par raises are the main early sinks, and the out-of-moves offer appears later.
 
 ## Interstitials (capped)
 

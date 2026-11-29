@@ -13,6 +13,7 @@ const KEY = 'lumina.save.v1';
 const defaults = () => ({
   level: 1,
   coins: ECONOMY.startingCoins,
+  hints: ECONOMY.startingHints,
   totalStars: 0,
   stars: '',              // best stars per level, one char per level (see core/progress.js)
   sound: true,

@@ -55,7 +55,16 @@ export const AD_RULES = {
 
 export const ECONOMY = {
   startingCoins: 120,
-  hintCost: 40,
+  startingHints: 3,
+  // Hint packs bought with coins (bigger packs are cheaper per hint).
+  hintPacks: [
+    { hints: 1, cost: 40 },
+    { hints: 3, cost: 100 },
+    { hints: 10, cost: 280 },
+  ],
+  // Raising par: each purchase adds max(3, 25% of par) moves to the star
+  // targets for the current level.
+  parBoostCost: 30,
   extraMovesCost: 60,
   extraMovesMin: 5,      // rewarded/purchased extra moves: max(min, 25% of par)
   dailyRewards: [20, 30, 40, 60, 80, 100, 150],
