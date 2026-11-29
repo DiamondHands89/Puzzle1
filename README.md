@@ -78,6 +78,14 @@ npm test           # generator/solver tests over 300+ levels
 npm run build      # production web bundle → dist/
 ```
 
+## Play on the web (GitHub Pages)
+
+`.github/workflows/pages.yml` runs the tests, builds the site, and publishes `dist/` on every push to `main`.
+
+**One-time setup:** go to repo **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Don't use "Deploy from a branch". That option serves the raw source files, and the page then loads without its CSS or JavaScript, because the source must be built by Vite first. The site then lives at `https://<user>.github.io/<repo>/`.
+
+On the web build, ads are simulated and clearly labelled, and purchases are simulated too.
+
 ## Ship to the stores
 
 ### 1. Native projects

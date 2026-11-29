@@ -39,6 +39,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .screen {
   position: absolute;
   inset: 0;
+  /* Phone-width column, centred on tablets and desktop browsers. */
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   padding: calc(var(--sat) + 8px) 16px calc(max(var(--sab), 8px) + var(--banner-h));
   display: flex;
   flex-direction: column;
@@ -52,6 +56,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* ── Shared bits ─────────────────────────────────────────────────────────── */
 
 .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; gap: 12px; }
+/* Three columns so the level title is truly centred whatever the side widths. */
+#game .topbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; }
+#game .topbar > :last-child { justify-self: end; }
 
 .icon-btn {
   width: 44px; height: 44px; border-radius: 14px;
@@ -185,7 +192,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 /* ── Game ────────────────────────────────────────────────────────────────── */
 
-.level-title { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
+.level-title { min-width: 0; text-align: center; line-height: 1.15; }
 .lt-level { font-size: 19px; font-weight: 900; letter-spacing: 0.03em; }
 .lt-world { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; font-weight: 800; }
 .lt-world.boss { color: var(--gold); }
