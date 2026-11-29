@@ -31,8 +31,9 @@ const pages = {
   'icon.png': { w: 1024, h: 1024, html: iconSvg },
   'icon-foreground.png': {
     w: 1024, h: 1024, transparent: true,
-    // Adaptive icons crop to the inner ~66%; scale the glyph into the safe zone.
-    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 1424 1424">${withoutBg}</svg>`,
+    // Full-bleed: capacitor-assets already insets adaptive-icon layers by 16.7%,
+    // which places the glyph inside Android's 66dp safe zone.
+    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${withoutBg}</svg>`,
   },
   'icon-background.png': { w: 1024, h: 1024, html: `<div style="width:100%;height:100%;background:${bgGradient}"></div>` },
   'splash.png': { w: 2732, h: 2732, html: splash() },

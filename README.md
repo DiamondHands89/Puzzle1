@@ -82,22 +82,46 @@ npm run build      # production web bundle → dist/
 
 ### 1. Native projects
 
+**Android is already set up** in `./android`. It's configured with:
+
+- AdMob app ID wiring: debug builds use Google's test ID, and release builds take yours from a Gradle property (see step 2)
+- portrait lock and a dark launch theme, so there's no white flash
+- Android 12+ system splash and adaptive icons for every density
+- release signing read from `android/keystore.properties`
+
+The current app id is the placeholder **`com.yourstudio.lumina`**. It can't be changed after you publish, so set your own before the first upload. Change it in `capacitor.config.json` (`appId`), and in `android/app/build.gradle` (`namespace` and `applicationId`). Then move `android/app/src/main/java/com/yourstudio/lumina/MainActivity.java` to the matching package path and update its `package` line.
+
+Every time you change web code, sync it into the native project:
+
 ```bash
-npm run cap:add    # builds and creates ./android and ./ios
-npm run assets     # icons + splash for every density (from resources/)
+npm run sync               # vite build + copy into android/ (and ios/)
 ```
 
-Set your bundle id in `capacitor.config.json` (`appId`) **before** `cap:add`.
+To build from the command line, you need JDK 21 and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `android/local.properties`):
+
+```bash
+cd android
+./gradlew assembleDebug                      # → app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew bundleRelease -PADMOB_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN
+                                             # → app/build/outputs/bundle/release/app-release.aab
+```
+
+For signed release builds, copy `android/keystore.properties.example` to `android/keystore.properties`. The comments in that file explain how to create the key. The properties file and `*.jks` keys are git-ignored. Use **Play App Signing** so that losing your upload key isn't fatal.
+
+**iOS** (needs a Mac with Xcode): run `npx cap add ios && npm run assets`, then follow step 2.
+
+To regenerate icons and splash screens after changing the art, run `npm run assets`.
 
 ### 2. AdMob
 
 1. Create the app twice (iOS and Android) at [apps.admob.com](https://apps.admob.com), with one Banner, one Interstitial and one Rewarded unit each.
 2. Paste the unit IDs into `PRODUCTION_UNITS` in `src/config.js` and set `USE_TEST_ADS = false` for release builds. Never click your own live ads; use test devices.
-3. **Android:** in `android/app/src/main/AndroidManifest.xml`, inside `<application>`:
-   ```xml
-   <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-              android:value="ca-app-pub-XXXXXXXXXXXXXXXX~NNNNNNNNNN"/>
-   ```
+3. **Android:** the manifest is already wired up. Give release builds your AdMob **app** ID (the one with `~`) in one of these ways:
+   - `./gradlew bundleRelease -PADMOB_APP_ID=ca-app-pub-…~…`
+   - add `ADMOB_APP_ID=ca-app-pub-…~…` to `android/gradle.properties` or `~/.gradle/gradle.properties`
+
+   If you don't, release builds fall back to Google's test app ID, which serves no paid ads.
 4. **iOS:** in `ios/App/App/Info.plist`:
    ```xml
    <key>GADApplicationIdentifier</key>
@@ -120,7 +144,7 @@ Create a **non-consumable** product `lumina_remove_ads` in App Store Connect and
 ### 4. Build and submit
 
 ```bash
-npm run android    # opens Android Studio → Build → Generate Signed Bundle (.aab)
+npm run android    # opens Android Studio (or use ./gradlew bundleRelease, above)
 npm run ios        # opens Xcode → Product → Archive → Distribute
 ```
 

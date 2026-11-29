@@ -8,8 +8,10 @@
   --glass-strong: rgba(18, 24, 48, 0.72);
   --stroke: rgba(255, 255, 255, 0.12);
   --banner-h: 0px;
-  --sat: env(safe-area-inset-top, 0px);
-  --sab: env(safe-area-inset-bottom, 0px);
+  /* Capacitor 8 on Android injects --safe-area-inset-* (and pads the WebView
+     itself on old WebViews); iOS and modern WebViews use env(). */
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --radius: 22px;
   --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }

@@ -9,9 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "assets": "node scripts/render-assets.mjs && capacitor-assets generate --iconBackgroundColor \"#071526\" --splashBackgroundColor \"#071526\"",
+    "assets": "node scripts/render-assets.mjs && capacitor-assets generate --assetPath resources --iconBackgroundColor \"#071526\" --iconBackgroundColorDark \"#071526\" --splashBackgroundColor \"#071526\" --splashBackgroundColorDark \"#071526\"",
     "screenshots": "node scripts/store-screenshots.mjs",
-    "cap:add": "npm run build && cap add android && cap add ios",
+    "cap:add": "npm run build && cap add ios",
     "sync": "npm run build && cap sync",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios"
